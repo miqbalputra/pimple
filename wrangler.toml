@@ -5,5 +5,5 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "pimple-popper-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "9572bd8d-edd5-45e3-8ad5-a24467c2818d"
 migrations_dir = "migrations"
