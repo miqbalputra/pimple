@@ -31,7 +31,7 @@ export interface HudData {
 }
 
 const SEGMENT_LENGTH_MM = 1; // each rope segment = 1mm of sebum
-const PIXELS_PER_MM = 5.5;
+const PIXELS_PER_MM = 7;
 
 export class GameEngine {
   private renderer: Renderer;
@@ -192,8 +192,23 @@ export class GameEngine {
       this.pimple.update(dt, this.renderer.centerX * 2, this.renderer.centerY * 2);
     }
 
-    // Render
+    // Hand animation follows the input; visible only while actively pressing
     const inputState = this.input.state;
+    const toolId = this.save.snapshot.equippedTool;
+    const handActive =
+      inputState.isPressing &&
+      this.phase === 'playing' &&
+      !!this.pimple &&
+      !this.pimple.isDone;
+    this.renderer.hand.update(
+      dt,
+      inputState.x,
+      inputState.y,
+      handActive,
+      this.pimple?.state === 'extruding',
+    );
+
+    // Render
     this.renderer.render(
       this.pimple,
       dt,
@@ -201,6 +216,7 @@ export class GameEngine {
       inputState.x,
       inputState.y,
       this.pimple?.pressure ?? 0,
+      toolId,
     );
 
     if (this.phase === 'playing' && this.pimple) {
@@ -285,6 +301,7 @@ export class GameEngine {
         // Pop! Initial breakthrough
         if (!this.popPlayed) {
           this.popPlayed = true;
+          this.renderer.hand.triggerPoke();
           this.audio.playPop(
             p.config.popFrequency,
             p.config.popDuration,
@@ -311,7 +328,7 @@ export class GameEngine {
         const segmentTime = 0.08; // seconds per segment at speed 1
         while (this.extrudeAccumulator >= segmentTime) {
           this.extrudeAccumulator -= segmentTime;
-          const grew = p.rope.grow(0.3, 1, 0.5);
+          const grew = p.rope.grow(0.15, 1, 0.35);
           if (grew) {
             p.extractedMm = Math.min(
               p.totalMm,
@@ -396,6 +413,7 @@ export class GameEngine {
     // Root pop moment
     if (!this.rootPopPlayed) {
       this.rootPopPlayed = true;
+      this.renderer.hand.triggerPoke();
       const intact = Math.random() < p.config.rootIntactChance;
       p.rootIntact = intact;
       this.audio.stopSquelch();

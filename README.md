@@ -26,6 +26,7 @@ Game simulasi ekstraksi jerawat berbasis web dengan fisika sebum elastis, sistem
 Semua parameter (warna, viskositas, sweet spot, kecepatan, suara, poin) dikonfigurasi di `src/config/pimpleTypes.ts` — menambah jenis baru cukup dengan menambah entry data.
 
 ### Realisme
+- **Animasi tangan procedural**: tangan masuk dari pojok layar, mengambil alat (efek *grab flourish*), menusuk/menjepit jerawat dengan animasi *poke*, lalu memeras secara ritmis saat sebum keluar; tangan mengikuti input dengan smoothing + tremor alami dan retract saat selesai. Setiap alat (pinset, jarum, loop, pro extractor, jari) punya pose genggaman berbeda
 - **Tekstur kulit procedural**: multi-octave value noise, ribuan pori berkelompok organik, garis dermatoglyphic, vellus hair, specular sheen — di-pre-render ke offscreen canvas
 - **Shading jerawat spherical** dengan subsurface-scattering feel, peradangan irregular multi-lobe, specular highlight
 - **Strand sebum glossy** dengan warna berlapis per tipe, bayangan, dan tip bulbous
@@ -58,6 +59,7 @@ src/
 ├── engine/          # Game engine (terpisah dari UI)
 │   ├── GameEngine.ts    # Core loop, pressure dynamics, state machine
 │   ├── Renderer.ts      # Canvas rendering: kulit, jerawat, sebum, damage
+│   ├── HandRenderer.ts  # Animasi tangan + alat (enter/grab/poke/squeeze/retract)
 │   ├── Physics.ts       # Verlet rope untuk strand sebum
 │   └── InputHandler.ts  # Mouse + multi-touch input
 ├── audio/

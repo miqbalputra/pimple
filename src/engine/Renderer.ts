@@ -1,5 +1,6 @@
 import type { Pimple } from '../game/Pimple';
 import type { PimpleTypeConfig } from '../config/pimpleTypes';
+import { HandRenderer } from './HandRenderer';
 
 interface SkinHair {
   x: number;
@@ -74,6 +75,8 @@ export class Renderer {
 
   private time = 0;
 
+  readonly hand = new HandRenderer();
+
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     const ctx = canvas.getContext('2d');
@@ -92,6 +95,7 @@ export class Renderer {
     this.canvas.style.width = `${this.width}px`;
     this.canvas.style.height = `${this.height}px`;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.hand.setViewport(this.width, this.height);
     this.renderSkinTexture();
   }
 
@@ -280,6 +284,7 @@ export class Renderer {
     inputX: number,
     inputY: number,
     pressure: number,
+    toolId: string,
   ): void {
     this.time += dt;
     const ctx = this.ctx;
@@ -301,6 +306,9 @@ export class Renderer {
         this.drawHealingCrater(pimple);
       }
     }
+
+    // Hand + tool layer (above the pimple, below UI feedback)
+    this.hand.render(ctx, toolId);
 
     if (inputActive && pimple && !pimple.isDone) {
       this.drawPressureRing(inputX, inputY, pressure, pimple);
