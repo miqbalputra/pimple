@@ -39,6 +39,7 @@ Semua parameter (warna, viskositas, sweet spot, kecepatan, suara, poin) dikonfig
 - **Level pemain** (membuka tipe jerawat baru), **koin**, **high score**
 - **14 achievements**, **koleksi jerawat** dengan statistik
 - **Save otomatis** ke localStorage
+- **Leaderboard global Cloudflare D1** dengan fallback offline; hanya skor terbaik per pemain yang disimpan
 
 ## Menjalankan
 
@@ -67,7 +68,8 @@ src/
 ├── game/
 │   ├── Pimple.ts        # Entitas jerawat & state machine
 │   ├── ScoringSystem.ts # Combo, bonus, penalti, rating
-│   └── SaveManager.ts   # localStorage persistence & achievements
+│   ├── SaveManager.ts   # localStorage persistence & achievements
+│   └── CloudScores.ts   # Submit skor & leaderboard Pages Functions/D1
 ├── ui/
 │   └── UIManager.ts     # HUD, screens, shop, koleksi
 ├── main.ts              # Entry point (wiring)
@@ -75,6 +77,42 @@ src/
 ```
 
 Engine berkomunikasi dengan UI melalui callback (`GameCallbacks`) — logika simulasi terpisah dari komponen UI sesuai prinsip Event Bus / State Bridge.
+
+## Cloudflare Pages + D1
+
+Build statis berada di `dist/`, Pages Functions berada di `functions/api/`, dan migrasi D1 berada di `migrations/`. Binding D1 memakai nama `DB`. Leaderboard hanya menyimpan skor terbaik per player ID; progres lengkap tetap berada di localStorage sehingga game tetap dapat dimainkan offline.
+
+### Development lokal
+
+```bash
+npm install
+npm run d1:migrate:local
+npm run pages:dev
+```
+
+Di terminal lain, dengan server Pages masih berjalan:
+
+```bash
+npm run test:pages
+```
+
+`pages:dev` hanya listen di `127.0.0.1`. Untuk mencoba integrasi cloud dari browser lokal, buka URL Pages dev dengan query `?cloud=1`.
+
+### Deploy free tier
+
+```bash
+npx wrangler login
+npm run d1:create
+```
+
+Salin `database_id` dari output `d1:create` ke `wrangler.toml`, menggantikan `REPLACE_WITH_D1_DATABASE_ID`. Setelah itu:
+
+```bash
+npm run d1:migrate:remote
+npm run deploy:pages
+```
+
+Project Pages yang dibuat memakai nama `pimple-popper`. Pastikan binding D1 `DB` tersedia untuk environment Production dan Preview bila deploy melalui dashboard Cloudflare. Jangan commit `.dev.vars` atau kredensial Cloudflare.
 
 ## Kontrol
 

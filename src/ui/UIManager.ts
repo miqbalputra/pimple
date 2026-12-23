@@ -36,6 +36,7 @@ export class UIManager {
   private screenCollection = $('screen-collection');
 
   private lastCombo = 1;
+  private leaderboardRequest = 0;
 
   constructor(engine: GameEngine, onClick: () => void) {
     this.engine = engine;
@@ -243,6 +244,47 @@ export class UIManager {
       <div class="start-stat"><span class="stat-value">Lv.${s.playerLevel}</span><span class="stat-label">Level</span></div>
       <div class="start-stat"><span class="stat-value">${s.coins}</span><span class="stat-label">Koin</span></div>
     `;
+    void this.refreshLeaderboard();
+  }
+
+  private async refreshLeaderboard(): Promise<void> {
+    const requestId = ++this.leaderboardRequest;
+    const list = $('leaderboard-list');
+    list.textContent = 'Memuat leaderboard...';
+    const entries = await this.engine.cloud.getLeaderboard(5);
+    if (requestId !== this.leaderboardRequest) return;
+    list.replaceChildren();
+
+    if (entries === null) {
+      const offline = document.createElement('div');
+      offline.className = 'leaderboard-empty';
+      offline.textContent = 'Mode offline — skor disimpan di perangkat ini.';
+      list.appendChild(offline);
+      return;
+    }
+    if (entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'leaderboard-empty';
+      empty.textContent = 'Belum ada skor. Jadilah yang pertama!';
+      list.appendChild(empty);
+      return;
+    }
+
+    entries.forEach((entry, index) => {
+      const row = document.createElement('div');
+      row.className = 'leaderboard-row';
+      const rank = document.createElement('span');
+      rank.className = 'leaderboard-rank';
+      rank.textContent = `${index + 1}`;
+      const name = document.createElement('span');
+      name.className = 'leaderboard-name';
+      name.textContent = entry.playerName;
+      const score = document.createElement('span');
+      score.className = 'leaderboard-score';
+      score.textContent = entry.score.toLocaleString('id-ID');
+      row.append(rank, name, score);
+      list.appendChild(row);
+    });
   }
 
   // ===== Shop =====

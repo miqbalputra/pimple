@@ -4,6 +4,7 @@ import { AudioEngine, haptic } from '../audio/AudioEngine';
 import { Pimple } from '../game/Pimple';
 import { ScoringSystem, type ScoreBreakdown } from '../game/ScoringSystem';
 import { SaveManager } from '../game/SaveManager';
+import { CloudScores } from '../game/CloudScores';
 import { pickRandomPimpleType, getPimpleType } from '../config/pimpleTypes';
 import { getTool } from '../config/tools';
 
@@ -39,6 +40,7 @@ export class GameEngine {
   private audio: AudioEngine;
   private scoring: ScoringSystem;
   readonly save: SaveManager;
+  readonly cloud = new CloudScores();
   private callbacks: GameCallbacks;
 
   phase: GamePhase = 'menu';
@@ -455,6 +457,13 @@ export class GameEngine {
     });
 
     if (breakdown.totalScore > 0) {
+      void this.cloud.submitScore({
+        score: breakdown.totalScore,
+        lengthMm: breakdown.lengthMm,
+        pimpleType: p.config.id,
+        combo: breakdown.comboMultiplier,
+        rating: breakdown.rating,
+      });
       this.audio.playSuccess(breakdown.rating);
     }
     if (breakdown.coinsEarned > 0) {
