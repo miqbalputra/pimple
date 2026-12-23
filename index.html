@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#1a0f0a" />
+    <title>Pimple Popper: Ultra-Realistic</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">COMBO</span>
+            <span id="hud-combo" class="hud-value combo">x1.0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">COINS</span>
+            <span id="hud-coins" class="hud-value coins">🪙 0</span>
+          </div>
+        </div>
+
+        <div class="hud-pimple-info">
+          <span id="hud-pimple-name">Blackhead</span>
+          <span id="hud-pimple-rarity" class="rarity-badge">Common</span>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="pressure-container">
+            <div class="pressure-label">TEKANAN</div>
+            <div class="pressure-bar">
+              <div class="pressure-sweet-spot" id="pressure-sweet-spot"></div>
+              <div class="pressure-fill" id="pressure-fill"></div>
+              <div class="pressure-danger-zone"></div>
+            </div>
+            <div class="pressure-hint" id="pressure-hint">Tekan & tahan di jerawat</div>
+          </div>
+          <div class="length-container">
+            <div class="length-label">PANJANG</div>
+            <div class="length-value"><span id="hud-length">0.0</span> mm</div>
+            <div class="length-bar"><div class="length-fill" id="length-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating score popups -->
+      <div id="popups"></div>
+
+      <!-- Start Screen -->
+      <div id="screen-start" class="screen">
+        <div class="screen-content">
+          <h1 class="game-title">PIMPLE<span>POP</span>PER</h1>
+          <p class="game-subtitle">Ultra-Realistic Extraction Simulator</p>
+          <div class="start-stats" id="start-stats"></div>
+          <button id="btn-play" class="btn btn-primary btn-large">▶ MAINKAN</button>
+          <div class="start-buttons">
+            <button id="btn-shop" class="btn btn-secondary">🛒 Toko Alat</button>
+            <button id="btn-collection" class="btn btn-secondary">📖 Koleksi</button>
+            <button id="btn-reset" class="btn btn-danger btn-small">Reset Data</button>
+          </div>
+          <p class="start-hint">Tekan & tahan pada jerawat. Jaga tekanan di zona hijau.<br/>Jangan terlalu keras — kulit bisa rusak!</p>
+        </div>
+      </div>
+
+      <!-- Game Over / Result Screen -->
+      <div id="screen-result" class="screen hidden">
+        <div class="screen-content">
+          <h2 id="result-title" class="result-title">EKSTRAKSI SELESAI!</h2>
+          <div id="result-rating" class="result-rating"></div>
+          <div class="result-breakdown" id="result-breakdown"></div>
+          <div class="result-total">
+            <span>TOTAL</span>
+            <span id="result-total-score">0</span>
+          </div>
+          <div class="result-coins" id="result-coins">+0 🪙</div>
+          <div class="result-buttons">
+            <button id="btn-next" class="btn btn-primary">Lanjut →</button>
+            <button id="btn-result-shop" class="btn btn-secondary">🛒 Toko</button>
+            <button id="btn-menu" class="btn btn-secondary">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shop Screen -->
+      <div id="screen-shop" class="screen hidden">
+        <div class="screen-content screen-wide">
+          <h2 class="screen-title">🛒 Toko Alat</h2>
+          <div class="shop-coins">Saldo: <span id="shop-coins">0</span> 🪙</div>
+          <div id="shop-items" class="shop-grid"></div>
+          <button id="btn-shop-back" class="btn btn-secondary">← Kembali</button>
+        </div>
+      </div>
+
+      <!-- Collection Screen -->
+      <div id="screen-collection" class="screen hidden">
+        <div class="screen-content screen-wide">
+          <h2 class="screen-title">📖 Koleksi Jerawat</h2>
+          <div id="collection-grid" class="collection-grid"></div>
+          <button id="btn-collection-back" class="btn btn-secondary">← Kembali</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
